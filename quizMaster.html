@@ -1,0 +1,199 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ibrahim’s Math Challenge</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #000000, #1b2174);
+      color: #fff;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    p.description {
+      color: #53608b;
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #11195c;
+      border: none;
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.25s ease;
+    }
+
+    .option-btn:hover {
+      background: #561515;
+      transform: scale(1.03);
+    }
+
+    .option-btn.correct {
+      background: #22C55E !important;
+    }
+
+    .option-btn.wrong {
+      background: #a62828 !important;
+    }
+
+    .progress {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #546bc4;
+    }
+
+    .result {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .restart-btn {
+      margin-top: 10px;
+      background: #22C55E;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .restart-btn:hover {
+      background: #8a3535;
+      transform: scale(1.05);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>🧮 quizMaster Math Challenge</h1>
+    <p class="description">test your Grade 6 math skills and see how many you can get right! 🚀</p>
+
+    <div id="quiz-content">
+      <div id="question-container"></div>
+      <div id="options-container" class="options"></div>
+      <div id="progress" class="progress"></div>
+    </div>
+  </div>
+
+  <script>
+    const quiz = [
+       { question: "3600-224", options: ["23318", "30111", "45111", "3358", "117511"], answer: "3358" },
+      { question: "7+8", options: ["15", "16", "17", "18"], answer: "15" },
+      { question: "1+1=", options: ["14", "15", "55", "2"], answer: "2" },
+      { question: "50+120, find x", options: ["170", "550", "990", "100"], answer: "170" },
+      { question: "120-20 =", options: ["101", "100", "676", "41"], answer: "100" },
+      { question: "100+30", options: ["14", "130", "49", "64"], answer: "130" },
+      { question: "91+9 =", options: ["110", "100", "190", "200"], answer: "100" },
+      { question: "1+1 =", options: ["2", "27 cm", "36 cm", "45 cm"], answer: "2" },
+      { question: "5 × 9 =", options: ["45", "30", "35", "50"], answer: "45" },
+      { question: "24+2 =", options: ["3", "26", "5", "6"], answer: "26" },
+      { question: "25+25 =", options: ["8", "10", "12", "50"], answer: "50" },
+      { question: "4-4 =", options: ["0","32","48","60"], answer: "0" },
+      { question: "9 + 9 =", options: ["18", "10", "11", "12"], answer: "18" },
+      { question: "8×8", options: ["28", "64", "36", "40"], answer: "64" },
+      { question: "120-80 =", options: ["40","11","12","13"], answer: "40" },
+      { question: "1000+5000 =", options: ["6000", "7000", "8000", "9000"], answer: "6000" },
+      { question: "9×9", options: ["81", "67", "41", "99"], answer: "81" },
+      { question: "1+1 =", options: ["2", "27 cm", "36 cm", "45 cm"], answer: "2" },
+      {question:  "100+100", options: ["200", "160%", "270%", "375%"], answer: "200" }
+    ]
+    let current = 0;
+    let score = 0;
+
+    const questionContainer = document.getElementById("question-container");
+    const optionsContainer = document.getElementById("options-container");
+    const progressText = document.getElementById("progress");
+
+    function loadQuestion() {
+      const currentQuestion = quiz[current];
+      questionContainer.innerHTML = `<div class="question">${current + 1}. ${currentQuestion.question}</div>`;
+      optionsContainer.innerHTML = "";
+      currentQuestion.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.classList.add("option-btn");
+        btn.addEventListener("click", () => checkAnswer(btn, option));
+        optionsContainer.appendChild(btn);
+      });
+      progressText.textContent = `Question ${current + 1} of ${quiz.length}`;
+    }
+
+    function checkAnswer(button, selected) {
+      const correct = quiz[current].answer;
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selected === correct) {
+        button.classList.add("correct");
+        score++;
+      } else {
+        button.classList.add("wrong");
+      }
+
+      setTimeout(() => {
+        current++;
+        if (current < quiz.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }, 800);
+    }
+
+    function showResult() {
+      questionContainer.innerHTML = `<div class="result">🎉 You scored ${score} out of ${quiz.length}!</div>`;
+      optionsContainer.innerHTML = `<button class="restart-btn" onclick="restartQuiz()">Try Again</button>`;
+      progressText.textContent = "";
+    }
+
+    function restartQuiz() {
+      current = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
